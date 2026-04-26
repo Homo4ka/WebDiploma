@@ -1,7 +1,7 @@
 package ru.otus.java.basic.webdiploma.controller;
 
-import com.example.model.Item;
-import com.example.service.ItemService;
+import ru.otus.java.basic.webdiploma.model.Item;
+import ru.otus.java.basic.webdiploma.service.ItemService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

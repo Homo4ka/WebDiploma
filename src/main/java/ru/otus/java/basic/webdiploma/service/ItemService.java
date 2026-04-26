@@ -1,7 +1,7 @@
 package ru.otus.java.basic.webdiploma.service;
 
-import com.example.model.Item;
-import com.example.repository.ItemRepository;
+import ru.otus.java.basic.webdiploma.model.Item;
+import ru.otus.java.basic.webdiploma.repository.ItemRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
