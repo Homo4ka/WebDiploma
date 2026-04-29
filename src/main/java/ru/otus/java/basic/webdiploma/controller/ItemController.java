@@ -3,9 +3,12 @@ package ru.otus.java.basic.webdiploma.controller;
 import ru.otus.java.basic.webdiploma.handler.HttpRequest;
 import ru.otus.java.basic.webdiploma.handler.HttpResponse;
 import ru.otus.java.basic.webdiploma.model.Item;
+import ru.otus.java.basic.webdiploma.repository.AuditRepository;
 import ru.otus.java.basic.webdiploma.repository.ItemRepository;
 import tools.jackson.databind.ObjectMapper;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
@@ -90,6 +93,19 @@ public class ItemController {
         } else {
             String json = mapper.writeValueAsString(data);
             return HttpResponse.ok(json, "application/json");
+        }
+    }
+
+    public HttpResponse getLogs(HttpRequest request) throws Exception {
+        List<AuditRepository.AuditLog> logs = new AuditRepository().findAll();
+        boolean wantsHtml = request.getHeader("Accept") != null && request.getHeader("Accept").contains("text/html");
+
+        if (wantsHtml) {
+            // Возвращаем статику logs.html
+            String html = new String(Files.readAllBytes(Paths.get("src/main/resources/static/logs.html")));
+            return HttpResponse.ok(html, "text/html");
+        } else {
+            return HttpResponse.ok(new ObjectMapper().writeValueAsString(logs), "application/json");
         }
     }
 

@@ -5,7 +5,7 @@ import java.io.PrintWriter;
 import java.net.Socket;
 
 public class HttpResponse {
-    private int statusCode;
+    public int statusCode;
     private String statusMessage;
     private String body;
     private String contentType;
