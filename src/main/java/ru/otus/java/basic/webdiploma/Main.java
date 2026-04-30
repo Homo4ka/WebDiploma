@@ -29,10 +29,10 @@ public class Main {
         ExecutorService pool = Executors.newFixedThreadPool(maxThreads);
 
         System.out.println("========================================");
-        System.out.println("  DIPLOMA WEB SERVER STARTED");
-        System.out.println("  Port: " + port);
-        System.out.println("  Max Threads: " + maxThreads);
-        System.out.println("  Audit Logging: ENABLED");
+        System.out.println("|  DIPLOMA WEB SERVER STARTED          |");
+        System.out.println("|  Port: " + port + "                          |");
+        System.out.println("|  Max Threads: " + maxThreads + "                     |");
+        System.out.println("|  Audit Logging: ENABLED              |");
         System.out.println("========================================");
 
         try (ServerSocket serverSocket = new ServerSocket(port)) {
