@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Audit Logs</title>
+    <style>
+        body { font-family: monospace; background: #f4f4f4; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #333; color: white; }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+        .error { color: red; font-weight: bold; }
+        .success { color: green; }
+        a { text-decoration: none; color: blue; }
+    </style>
+</head>
+<body>
+<h1>System Audit Logs</h1>
+<a href="/">← Back to Home</a>
+<button onclick="location.reload()">Refresh</button>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Time</th>
+        <th>IP</th>
+        <th>Method</th>
+        <th>URI</th>
+        <th>Status</th>
+        <th>Duration (ms)</th>
+    </tr>
+    </thead>
+    <tbody id="logTable">
+    <!-- Данные загрузятся сюда -->
+    </tbody>
+</table>
+
+<script>
+    async function loadLogs() {
+        const res = await fetch('/admin/logs');
+        const logs = await res.json();
+        const tbody = document.getElementById('logTable');
+        tbody.innerHTML = '';
+
+        logs.forEach(log => {
+            const row = document.createElement('tr');
+            const statusClass = log.statusCode >= 400 ? 'error' : 'success';
+            row.innerHTML = `
+                <td>${log.id}</td>
+                <td>${log.timestamp}</td>
+                <td>${log.ip}</td>
+                <td>${log.method}</td>
+                <td>${log.uri}</td>
+                <td class="${statusClass}">${log.statusCode}</td>
+                <td>${log.durationMs}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+    loadLogs();
+    setInterval(loadLogs, 5000); // Автообновление каждые 5 сек
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Server Diploma</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        .item { border: 1px solid #ccc; padding: 10px; margin-bottom: 10px; border-radius: 4px; }
+        .error { color: red; }
+        input, button { padding: 8px; margin: 5px 0; }
+        form { background: #f9f9f9; padding: 15px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+<h1>Product Manager</h1>
+
+<div id="loading">Loading...</div>
+<div id="list"></div>
+
+<h2>Add New Product</h2>
+<form id="addForm">
+    <input type="text" id="name" placeholder="Name" required>
+    <input type="number" id="price" placeholder="Price" step="0.01" required>
+    <input type="text" id="desc" placeholder="Description">
+    <button type="submit">Add Product</button>
+</form>
+
+<script>
+    const API = '/items';
+
+    async function loadItems() {
+        document.getElementById('loading').innerText = 'Loading...';
+        try {
+            const res = await fetch(API, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) throw new Error('Failed to load');
+            const items = await res.json();
+            document.getElementById('loading').innerText = '';
+
+            const list = document.getElementById('list');
+            list.innerHTML = '';
+            if (items.length === 0) list.innerHTML = '<p>No items found.</p>';
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'item';
+                div.innerHTML = `
+                    <strong>${item.name}</strong> ($${item.price})<br>
+                    <small>${item.description || 'No description'}</small><br>
+                    <button onclick="deleteItem(${item.id})">Delete</button>
+                    <button onclick="editItem(${item.id}, '${item.name}', ${item.price})">Edit Price/Name</button>
+                `;
+                list.appendChild(div);
+            });
+        } catch (e) {
+            document.getElementById('loading').innerHTML = `<span class="error">Error: ${e.message}</span>`;
+        }
+    }
+
+    document.getElementById('addForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value;
+        const price = parseFloat(document.getElementById('price').value);
+        const desc = document.getElementById('desc').value;
+
+        try {
+            await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ name, price, description: desc })
+            });
+            document.getElementById('addForm').reset();
+            loadItems();
+        } catch (err) {
+            alert('Error adding item');
+        }
+    });
+
+    async function deleteItem(id) {
+        if(confirm('Delete item?')) {
+            await fetch(`${API}?id=${id}`, { method: 'DELETE' });
+            loadItems();
+        }
+    }
+
+    async function editItem(id, name, price) {
+        const newName = prompt("New name:", name);
+        const newPrice = prompt("New price:", price);
+        if (newName && newPrice) {
+             await fetch(`${API}?id=${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: newName, price: parseFloat(newPrice), description: "Updated via UI" })
+            });
+            loadItems();
+        }
+    }
+
+    loadItems();
+</script>
+</body>
+</html>
